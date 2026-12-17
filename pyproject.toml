@@ -9,8 +9,13 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "fastapi>=0.168.1",
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3.3.10",
     "pytest>=8.0",
     "ruff>=0.8",
+    "sqlalchemy>=2",
+    "uvicorn>=0.58.0",
 ]
 
 [build-system]
@@ -22,10 +27,11 @@ packages = ["src/pr_behavior_diff"]
 
 [tool.ruff]
 line-length = 88
-src = ["src", "tests"]
+src = ["src", "tests", "."]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
