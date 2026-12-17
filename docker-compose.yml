@@ -1,0 +1,57 @@
+x-database: &database
+  image: postgres:16-alpine
+  environment:
+    POSTGRES_USER: app
+    POSTGRES_PASSWORD: app
+    POSTGRES_DB: orders
+  volumes:
+    - ./env/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U app -d orders"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+x-service: &service
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen("http://localhost:8000/health")
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+services:
+  db_old:
+    <<: *database
+
+  db_new:
+    <<: *database
+
+  env_old:
+    <<: *service
+    build:
+      context: ${OLD_SRC:-.}
+      dockerfile: ${OLD_DOCKERFILE:-Dockerfile}
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@db_old:5432/orders
+    ports:
+      - "8001:8000"
+    depends_on:
+      db_old:
+        condition: service_healthy
+
+  env_new:
+    <<: *service
+    build:
+      context: ${NEW_SRC:-.}
+      dockerfile: ${NEW_DOCKERFILE:-Dockerfile}
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@db_new:5432/orders
+    ports:
+      - "8002:8000"
+    depends_on:
+      db_new:
+        condition: service_healthy
