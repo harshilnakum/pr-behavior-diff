@@ -1,4 +1,6 @@
+import argparse
 import http.client
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -52,3 +54,21 @@ def try_once(fetch, url):
     if status == 200:
         return ""
     return "status " + str(status)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="wait-for-health")
+    parser.add_argument("urls", nargs="+")
+    parser.add_argument("--timeout", type=float, default=60.0)
+    parser.add_argument("--interval", type=float, default=1.0)
+    args = parser.parse_args(argv)
+    try:
+        wait_for_all(args.urls, args.timeout, args.interval)
+    except HealthTimeout as error:
+        print(error, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

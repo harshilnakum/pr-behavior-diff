@@ -6,6 +6,7 @@ import pytest
 from pr_behavior_diff.health import (
     HealthTimeout,
     fetch_status,
+    main,
     wait_for_all,
     wait_for_health,
 )
@@ -171,3 +172,15 @@ def test_wait_for_health_against_a_real_server(server_url):
     wait_for_health(server_url + "/health", timeout=5, interval=0.1)
     with pytest.raises(HealthTimeout):
         wait_for_health(server_url + "/down", timeout=0.3, interval=0.1)
+
+
+def test_main_returns_zero_when_healthy(server_url):
+    url = server_url + "/health"
+    assert main(["--timeout", "5", url]) == 0
+
+
+def test_main_returns_one_and_reports_when_unhealthy(server_url, capsys):
+    url = server_url + "/down"
+    code = main(["--timeout", "0.3", "--interval", "0.1", url])
+    assert code == 1
+    assert "not healthy" in capsys.readouterr().err
