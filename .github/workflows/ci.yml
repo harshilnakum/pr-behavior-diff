@@ -28,6 +28,13 @@ jobs:
           http://localhost:8001/health http://localhost:8002/health
       - run: curl -fsS http://localhost:8001/orders/seed-order-002 | grep -q '"status":"PAID"'
       - run: curl -fsS http://localhost:8002/orders/seed-order-002 | grep -q '"status":"PAID"'
+      - run: >
+          uv run python -m pr_behavior_diff.replay
+          --old http://localhost:8001 --new http://localhost:8002
+          --fixtures fixtures/requests.jsonl --out replay-results.json
+          | tee replay-summary.json
+      - run: >
+          grep -q '"status_differences": 0, "errors": 0' replay-summary.json
       - if: failure()
         run: docker compose logs
       - if: always()
