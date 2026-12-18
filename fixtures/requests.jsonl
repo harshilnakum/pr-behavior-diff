@@ -1,0 +1,13 @@
+{"request_id": "r01_create_order", "method": "POST", "path": "/orders", "body": {"customer_id": "c-100", "items": [{"sku": "pen", "quantity": 2, "unit_price_cents": 150}, {"sku": "book", "quantity": 1, "unit_price_cents": 1200}]}, "save": {"order_id": "$.order_id"}}
+{"request_id": "r02_get_created", "method": "GET", "path": "/orders/{order_id}"}
+{"request_id": "r03_pay", "method": "POST", "path": "/orders/{order_id}/pay", "advance_seconds": 5}
+{"request_id": "r04_get_paid", "method": "GET", "path": "/orders/{order_id}"}
+{"request_id": "r05_refund", "method": "POST", "path": "/orders/{order_id}/refund", "advance_seconds": 60}
+{"request_id": "r06_get_refunded", "method": "GET", "path": "/orders/{order_id}"}
+{"request_id": "r07_refund_again", "method": "POST", "path": "/orders/{order_id}/refund"}
+{"request_id": "r08_create_second", "method": "POST", "path": "/orders", "body": {"customer_id": "c-200", "items": [{"sku": "lamp", "quantity": 1, "unit_price_cents": 4500}]}, "save": {"second_id": "$.order_id"}}
+{"request_id": "r09_cancel_second", "method": "DELETE", "path": "/orders/{second_id}"}
+{"request_id": "r10_pay_cancelled", "method": "POST", "path": "/orders/{second_id}/pay"}
+{"request_id": "r11_get_missing", "method": "GET", "path": "/orders/no-such-order"}
+{"request_id": "r12_bad_body", "method": "POST", "path": "/orders", "body": {"customer_id": "c-300", "items": []}}
+{"request_id": "r13_health", "method": "GET", "path": "/health"}
