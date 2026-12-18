@@ -16,3 +16,14 @@
 - Added a health wait command that polls an endpoint until it returns 200 or a timeout passes.
 - CI now starts both stacks and reads a seeded order from each.
 - Next: the replay engine, fixtures and the virtual clock.
+
+## Day 3, Dec 19
+
+- Added the replay engine. It reads fixtures, sends each request to env_old and then env_new, and records status, body, latency and any error per request.
+- Fixtures can save a value from a response and use it later as a variable. Each environment keeps its own values, since order ids are random.
+- Added the virtual clock. Both environments get the same X-Test-Timestamp for the same request.
+- Wrote 13 fixture requests that cover create, pay, refund, cancel, a missing order, a bad body and health.
+- Tests start two real copies of the sample service on free ports. Identical code gives zero differences. A copy with refunds switched off shows up as a status difference on the refund request.
+- The CI compose job now replays the fixtures against both stacks and checks for zero differences and zero errors. This could not run here because there is no Docker.
+- 129 tests pass.
+- Next: canonicalize the bodies and compute the structural diff.
