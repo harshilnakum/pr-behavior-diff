@@ -11,7 +11,7 @@
 
 ## Day 2, Dec 17
 
-- Added a seed file with five orders, one in each of four statuses, with payments and ledger entries that agree.
+- Added a seed file with five orders that cover four statuses, with payments and ledger entries that agree.
 - Added a Dockerfile and one Compose file that runs env_old and env_new. Each has its own Postgres loaded from the same seed.
 - Added a health wait command that polls an endpoint until it returns 200 or a timeout passes.
 - CI now starts both stacks and reads a seeded order from each.
