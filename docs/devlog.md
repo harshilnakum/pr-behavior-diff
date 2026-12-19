@@ -27,3 +27,15 @@
 - The CI compose job now replays the fixtures against both stacks and checks for zero differences and zero errors. This could not run here because there is no Docker.
 - 129 tests pass.
 - Next: canonicalize the bodies and compute the structural diff.
+
+## Day 4, Dec 20
+
+- Added the canonicalizer: ignore paths with `[*]` wildcards, unordered arrays sorted by their JSON text, and regex masks for UUIDs and ISO timestamps.
+- Added the structural HTTP diff. It produces `DiffItem` objects with ids like HTTP-001, a target made of the request id and a path, and a change type.
+- Unordered arrays are compared by counting equal elements, so one inserted element is one difference and not a shifted list.
+- `DiffItem` is a Pydantic model, so `pydantic` is now a runtime dependency.
+- Added a small CLI, `python -m pr_behavior_diff.diff --pairs results.json`, and a CI step that diffs the two real stacks and expects zero differences.
+- Moved the test server helper into `tests/live.py` so two test files share it.
+- Live tests show that the same code gives zero differences, that the raw bodies do differ without the masks, and that the broken refund shows up as a status change.
+- 211 tests pass. Breaking the masks fails 14 tests and removing the counting fails 2.
+- Next: the Postgres audit diff, the report and the zero-diff shortcut.
