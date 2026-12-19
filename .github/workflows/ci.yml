@@ -35,6 +35,11 @@ jobs:
           | tee replay-summary.json
       - run: >
           grep -q '"status_differences": 0, "errors": 0' replay-summary.json
+      - run: >
+          uv run python -m pr_behavior_diff.diff
+          --pairs replay-results.json | tee diff-summary.json
+      - run: >
+          grep -q '"differences": 0' diff-summary.json
       - if: failure()
         run: docker compose logs
       - if: always()
