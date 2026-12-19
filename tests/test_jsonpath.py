@@ -1,6 +1,12 @@
 import pytest
 
-from pr_behavior_diff.jsonpath import PathError, extract, parse_path
+from pr_behavior_diff.jsonpath import (
+    PathError,
+    extract,
+    matches,
+    parse_path,
+    parse_pattern,
+)
 
 
 def test_root_returns_everything():
@@ -68,3 +74,29 @@ def test_bad_syntax_raises():
 def test_non_string_path_raises():
     with pytest.raises(PathError):
         parse_path(None)
+
+
+def test_parse_pattern_accepts_wildcard():
+    assert parse_pattern("$.items[*].id") == ["items", "*", "id"]
+
+
+def test_parse_path_rejects_wildcard():
+    with pytest.raises(PathError):
+        parse_path("$.items[*]")
+
+
+def test_matches_wildcard_only_against_indexes():
+    pattern = parse_pattern("$.items[*].id")
+    assert matches(pattern, ["items", 3, "id"])
+    assert not matches(pattern, ["items", "x", "id"])
+
+
+def test_matches_needs_same_length():
+    pattern = parse_pattern("$.items")
+    assert not matches(pattern, ["items", 0])
+    assert not matches(pattern, [])
+
+
+def test_matches_plain_keys_exactly():
+    assert matches(parse_pattern("$.a.b"), ["a", "b"])
+    assert not matches(parse_pattern("$.a.b"), ["a", "c"])
