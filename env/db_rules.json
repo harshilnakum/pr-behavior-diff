@@ -1,0 +1,16 @@
+{
+  "tables": {
+    "orders": {
+      "business_key": ["customer_id", "created_at"],
+      "ignore_columns": ["order_id"]
+    },
+    "payments": {
+      "business_key": ["created_at", "amount_cents"],
+      "ignore_columns": ["payment_id", "order_id"]
+    },
+    "ledger_entries": {
+      "business_key": ["created_at", "kind"],
+      "ignore_columns": ["entry_id", "order_id"]
+    }
+  }
+}
