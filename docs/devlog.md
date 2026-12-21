@@ -50,3 +50,12 @@
 - `sqlalchemy` and `psycopg` moved from dev to runtime dependencies.
 - 269 tests pass. Ignoring no columns fails 7 tests, skipping the duplicate-key check fails 2, and a report that always says DIFFS_FOUND fails 2.
 - Next: the run record, idempotency checks and a read-only MCP server.
+
+## Day 6, Dec 21
+
+- Added the run record. One row per repo, pull request and head sha, unique in the database. A second start reuses the finished run, reports a running one, and retries only after INFRA_ERROR. State moves use compare-and-swap, and a thread race test checks that only one worker wins.
+- Added the read-only MCP tool server with three tools: pull request context, one file diff page at a time, and table schema for both databases. It reads a saved `pr_event.json`, so it holds no GitHub token. PR text is wrapped as untrusted content.
+- The `mcp` package is version 2, where FastMCP is now `MCPServer`. The server uses that name.
+- A real stdio test starts the server as a child process and checks the exact tool names and read-only hints.
+- 347 tests pass. Removing the compare-and-swap, the unique constraint or the finished-run branch fails tests. Removing the wrapper escaping, the body cut, or the monitored-table check also fails tests.
+- Next: the agent loop, the budgets and the policy gate.
