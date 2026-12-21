@@ -168,33 +168,35 @@ name = "pr-behavior-diff"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
+    { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
+    { name = "sqlalchemy" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "fastapi" },
     { name = "httpx" },
-    { name = "psycopg", extra = ["binary"] },
     { name = "pytest" },
     { name = "pyyaml" },
     { name = "ruff" },
-    { name = "sqlalchemy" },
     { name = "uvicorn" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pydantic", specifier = ">=2.7" }]
+requires-dist = [
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
+    { name = "pydantic", specifier = ">=2.7" },
+    { name = "sqlalchemy", specifier = ">=2" },
+]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "fastapi", specifier = ">=0.168.1" },
     { name = "httpx", specifier = ">=0.29.0" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
     { name = "pytest", specifier = ">=8.0" },
     { name = "pyyaml", specifier = ">=6.0.5" },
     { name = "ruff", specifier = ">=0.8" },
-    { name = "sqlalchemy", specifier = ">=2" },
     { name = "uvicorn", specifier = ">=0.58.0" },
 ]
 

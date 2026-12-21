@@ -39,3 +39,14 @@
 - Live tests show that the same code gives zero differences, that the raw bodies do differ without the masks, and that the broken refund shows up as a status change.
 - 211 tests pass. Breaking the masks fails 14 tests and removing the counting fails 2.
 - Next: the Postgres audit diff, the report and the zero-diff shortcut.
+
+## Day 5, Dec 20
+
+- Added the database diff. It reads the monitored tables from both databases after the replay, matches rows by business key columns and reports field-level changes as `postgres` items (PG-001, ...). Ignored columns, a missing key column and duplicate keys are handled, and the last two stop the run with an error.
+- Added `BehaviorDiffReport`. With zero differences it says `PASSED_NO_DIFF` with 0 LLM calls, so a clean run costs nothing.
+- Added a report command that joins the HTTP and database diffs and writes `report.json` and `report.md`.
+- Added `env/db_rules.json` with the keys for orders, payments and ledger entries. A live test replays all 13 fixtures against two copies of the service and finds identical tables.
+- Exposed both Postgres databases on host ports and added a CI step that runs the report against them and expects `PASSED_NO_DIFF`. This could not run here because there is no Docker.
+- `sqlalchemy` and `psycopg` moved from dev to runtime dependencies.
+- 269 tests pass. Ignoring no columns fails 7 tests, skipping the duplicate-key check fails 2, and a report that always says DIFFS_FOUND fails 2.
+- Next: the run record, idempotency checks and a read-only MCP server.

@@ -40,6 +40,16 @@ jobs:
           --pairs replay-results.json | tee diff-summary.json
       - run: >
           grep -q '"differences": 0' diff-summary.json
+      - run: >
+          uv run python -m pr_behavior_diff.report
+          --pairs replay-results.json
+          --old-db postgresql+psycopg://app:app@localhost:5441/orders
+          --new-db postgresql+psycopg://app:app@localhost:5442/orders
+          --db-rules env/db_rules.json --out-dir report
+          | tee report-summary.json
+      - run: >
+          grep -q '"status": "PASSED_NO_DIFF"' report-summary.json
+      - run: cat report/report.md >> $GITHUB_STEP_SUMMARY
       - if: failure()
         run: docker compose logs
       - if: always()

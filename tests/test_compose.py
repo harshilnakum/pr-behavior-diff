@@ -61,3 +61,16 @@ def test_build_sources_can_be_overridden():
     new_context = services["env_new"]["build"]["context"]
     assert old_context == "${OLD_SRC:-.}"
     assert new_context == "${NEW_SRC:-.}"
+
+
+def test_database_ports_are_exposed_for_the_report_step():
+    services = load_compose()["services"]
+    assert services["db_old"]["ports"] == ["5441:5432"]
+    assert services["db_new"]["ports"] == ["5442:5432"]
+
+
+def test_ci_report_step_uses_both_database_ports():
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    assert "localhost:5441/orders" in text
+    assert "localhost:5442/orders" in text
+    assert "PASSED_NO_DIFF" in text
