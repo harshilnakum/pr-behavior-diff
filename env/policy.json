@@ -1,0 +1,38 @@
+{
+  "rules": [
+    {
+      "id": "http-status",
+      "layer": "http",
+      "change_type": "status_changed",
+      "severity": "FAIL",
+      "reason": "an HTTP status code changed"
+    },
+    {
+      "id": "http-removed",
+      "layer": "http",
+      "change_type": "removed",
+      "severity": "FAIL",
+      "reason": "a response field or request result disappeared"
+    },
+    {
+      "id": "money-tables",
+      "layer": "postgres",
+      "target_pattern": "^(payments|ledger_entries)\\[",
+      "severity": "FAIL",
+      "reason": "money tables changed"
+    },
+    {
+      "id": "amount-fields",
+      "target_pattern": "(amount|total|refund|balance)",
+      "severity": "FAIL",
+      "reason": "an amount field changed"
+    },
+    {
+      "id": "http-added",
+      "layer": "http",
+      "change_type": "added",
+      "severity": "WARN",
+      "reason": "a new response field appeared"
+    }
+  ]
+}

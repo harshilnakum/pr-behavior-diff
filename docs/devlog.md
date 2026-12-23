@@ -59,3 +59,14 @@
 - A real stdio test starts the server as a child process and checks the exact tool names and read-only hints.
 - 347 tests pass. Removing the compare-and-swap, the unique constraint or the finished-run branch fails tests. Removing the wrapper escaping, the body cut, or the monitored-table check also fails tests.
 - Next: the agent loop, the budgets and the policy gate.
+
+## Day 7, Dec 23
+
+- Added the policy gate. Rules in `env/policy.json` set the severity of each difference. A review label can raise a severity by one step and can never lower it. With no differences the verdict is PASS and the model is never called.
+- Added the chat client for OpenAI-compatible providers, with native tool calling, a token count from the provider or an estimate, and errors that never carry the API key.
+- Added the review loop with four budgets (8 turns, 12 tool calls, 20,000 tokens, 90 seconds). Unknown tools, bad arguments, failing tools, huge results and bad answers are all handled without crashing the run.
+- Added an MCP client that lists the tools of the read-only server, keeps only the three known names and starts the server without the model key.
+- Added a review command that reads `report.json`, runs the review, applies the policy and writes `decision.json` and `decision.md`. Without model settings it falls back to rules only.
+- A test starts the real tool server and drives it with a scripted model. A model that asks for a write tool gets an unknown tool error.
+- Mutation checks: removing any budget check, the unknown tool check, the repair limit, the id filter, the wrapper escaping or the one step escalation fails a test.
+- Next: the GitHub comment and status, the fallbacks and OpenTelemetry traces.
