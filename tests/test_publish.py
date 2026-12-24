@@ -5,6 +5,8 @@ import httpx
 from pr_behavior_diff.github import MARKER, GitHubClient
 from pr_behavior_diff.policy import Decision, ItemDecision
 from pr_behavior_diff.publish import main
+from pr_behavior_diff.review import main as review_main
+from test_review import cli_args, money_diff, write_report
 
 SHA = "0123456789abcdef"
 
@@ -225,3 +227,18 @@ def test_the_token_never_reaches_the_output_files(tmp_path):
     run(tmp_path, Recorder(fail_on=["/statuses/"]))
     for name in ("comment.md", "publish.json"):
         assert "tok" not in (tmp_path / "out" / name).read_text().replace("token", "")
+
+
+def test_review_without_a_model_flows_into_the_comment(tmp_path):
+    report = write_report(tmp_path / "report.json", money_diff())
+    code = review_main(cli_args(report, tmp_path / "review"), build_chat=lambda: None)
+    assert code == 0
+    recorder = Recorder()
+    decision = str(tmp_path / "review" / "decision.json")
+    assert run(tmp_path, recorder, decision=decision) == 0
+    assert recorder.calls[0][2]["state"] == "failure"
+    assert recorder.calls[0][2]["description"].endswith("(rules only)")
+    body = recorder.calls[2][2]["body"]
+    assert "## Behavior diff: FAIL" in body
+    assert "did not finish (NOT_CONFIGURED)" in body
+    assert "PG-001" in body
