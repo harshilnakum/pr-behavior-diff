@@ -70,3 +70,13 @@
 - A test starts the real tool server and drives it with a scripted model. A model that asks for a write tool gets an unknown tool error.
 - Mutation checks: removing any budget check, the unknown tool check, the repair limit, the id filter, the wrapper escaping or the one step escalation fails a test.
 - Next: the GitHub comment and status, the fallbacks and OpenTelemetry traces.
+
+## Day 8, Dec 24
+
+- Added the GitHub client. It retries 429 and 5xx with growing waits, honours Retry-After up to 30 seconds, and never puts the token in an error.
+- Added the comment renderer. One sticky comment per pull request, found by a hidden marker and the bot login, FAIL rows first, 25 rows at most, cut to fit the size limit. Text from the model or the pull request has mentions, HTML, links and headings neutralized.
+- Added the commit status mapping. FAIL gives failure, PASS and WARN give success, a missing verdict gives error, and rules-only decisions say so.
+- Added the publish command. It sets the status first, then the comment, then appends to the job summary. A comment failure keeps exit code 0, a status failure gives 1, and no token means a dry run.
+- Mutation checks: removing the author check, the marker check, the escaping steps, the retry code list, the wait cap, the row cut or the exit codes fails a test.
+- Next: the GitHub Action, OpenTelemetry spans for the review run and the first 20 golden pull requests on Day 9.
+
