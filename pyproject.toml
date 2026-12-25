@@ -7,6 +7,9 @@ license = { text = "MIT" }
 requires-python = ">=3.12"
 dependencies = [
     "mcp>=2.4.0",
+    "opentelemetry-api>=1.46.1",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.1",
+    "opentelemetry-sdk>=1.46.1",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.7",
     "sqlalchemy>=2",
