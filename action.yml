@@ -1,0 +1,114 @@
+name: Behavior diff gate
+description: >-
+  Replays the same recorded requests against the old and the new build of a
+  service, compares responses and database rows, and posts the result on the
+  pull request.
+author: harshilnakum
+
+inputs:
+  old-url:
+    description: Base URL of the running old build.
+    required: true
+  new-url:
+    description: Base URL of the running new build.
+    required: true
+  old-db:
+    description: SQLAlchemy URL of the old build's database.
+    required: false
+    default: ""
+  new-db:
+    description: SQLAlchemy URL of the new build's database.
+    required: false
+    default: ""
+  fixtures:
+    description: Path to the recorded requests file.
+    required: false
+    default: fixtures/requests.jsonl
+  policy:
+    description: Path to the policy rules file.
+    required: false
+    default: env/policy.json
+  db-rules:
+    description: Path to the database rules file.
+    required: false
+    default: env/db_rules.json
+  rules:
+    description: Path to the comparison rules file.
+    required: false
+    default: ""
+  health-timeout:
+    description: Seconds to wait for both builds to answer /health.
+    required: false
+    default: "60"
+  github-token:
+    description: Token that posts the comment and the commit status.
+    required: false
+    default: ${{ github.token }}
+  llm-base-url:
+    description: OpenAI-compatible base URL for the review step.
+    required: false
+    default: ""
+  llm-api-key:
+    description: API key for the review step.
+    required: false
+    default: ""
+  llm-model:
+    description: Model name for the review step.
+    required: false
+    default: ""
+  otlp-endpoint:
+    description: OTLP HTTP endpoint that receives the trace.
+    required: false
+    default: ""
+
+outputs:
+  verdict:
+    description: PASS, WARN, FAIL or ERROR.
+    value: ${{ steps.gate.outputs.verdict }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v5
+
+    - name: Start a trace
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        value=$(uv run --locked --project "$ACTION_PATH" python -m pr_behavior_diff.telemetry)
+        echo "TRACEPARENT=$value" >> "$GITHUB_ENV"
+
+    - name: Run the gate
+      id: gate
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        LLM_BASE_URL: ${{ inputs.llm-base-url }}
+        LLM_API_KEY: ${{ inputs.llm-api-key }}
+        LLM_MODEL: ${{ inputs.llm-model }}
+        OTEL_EXPORTER_OTLP_ENDPOINT: ${{ inputs.otlp-endpoint }}
+        INPUT_OLD_URL: ${{ inputs.old-url }}
+        INPUT_NEW_URL: ${{ inputs.new-url }}
+        INPUT_OLD_DB: ${{ inputs.old-db }}
+        INPUT_NEW_DB: ${{ inputs.new-db }}
+        INPUT_FIXTURES: ${{ inputs.fixtures }}
+        INPUT_POLICY: ${{ inputs.policy }}
+        INPUT_DB_RULES: ${{ inputs.db-rules }}
+        INPUT_RULES: ${{ inputs.rules }}
+        INPUT_HEALTH_TIMEOUT: ${{ inputs.health-timeout }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        args=(--old "$INPUT_OLD_URL" --new "$INPUT_NEW_URL")
+        args+=(--fixtures "$INPUT_FIXTURES" --policy "$INPUT_POLICY")
+        args+=(--db-rules "$INPUT_DB_RULES" --out-dir behavior-diff-out)
+        args+=(--health-timeout "$INPUT_HEALTH_TIMEOUT" --run-url "$RUN_URL")
+        args+=(--repo "$GITHUB_REPOSITORY")
+        if [ -n "$INPUT_OLD_DB" ]; then
+          args+=(--old-db "$INPUT_OLD_DB" --new-db "$INPUT_NEW_DB")
+        fi
+        if [ -n "$INPUT_RULES" ]; then
+          args+=(--rules "$INPUT_RULES")
+        fi
+        uv run --locked --project "$ACTION_PATH" python -m pr_behavior_diff.ci "${args[@]}"
