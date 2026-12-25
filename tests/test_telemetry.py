@@ -22,7 +22,8 @@ from pr_behavior_diff.telemetry import (
 
 
 @pytest.fixture
-def spans():
+def spans(monkeypatch):
+    monkeypatch.delenv(PARENT_VAR, raising=False)
     exporter = InMemorySpanExporter()
     provider = TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(exporter))

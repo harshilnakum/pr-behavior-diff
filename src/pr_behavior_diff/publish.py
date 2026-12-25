@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from pr_behavior_diff.comment import pick_status, render_comment
 from pr_behavior_diff.github import BOT_LOGIN, GitHubClient, GitHubError
 from pr_behavior_diff.policy import Decision
+from pr_behavior_diff.telemetry import setup_telemetry, stage
 
 EXIT_OK = 0
 EXIT_PUBLISH_FAILED = 1
@@ -102,8 +103,11 @@ def main(argv=None, environ=None, build_client=make_client):
     except GitHubError as problem:
         print(problem, file=sys.stderr)
         return EXIT_BAD_INPUT
+    setup_telemetry()
     try:
-        result = publish(client, args, decision, error)
+        with stage("ci.publish", {"dry_run": dry_run}) as span:
+            result = publish(client, args, decision, error)
+            span.set_attribute("status_result", str(result["status"])[:20])
     finally:
         if client is not None:
             client.close()

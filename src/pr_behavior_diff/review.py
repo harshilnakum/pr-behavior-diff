@@ -12,6 +12,7 @@ from pr_behavior_diff.mcp_client import McpTools, server_params
 from pr_behavior_diff.models import AgentResult
 from pr_behavior_diff.policy import PolicyError, decide, load_rules, render_decision
 from pr_behavior_diff.report import BehaviorDiffReport
+from pr_behavior_diff.telemetry import setup_telemetry
 
 STATUS_TOOLS_DOWN = "TOOLS_UNAVAILABLE"
 STATUS_NOT_CONFIGURED = "NOT_CONFIGURED"
@@ -72,6 +73,7 @@ def main(argv=None, build_chat=make_chat):
     except (OSError, ValueError, ValidationError, PolicyError) as error:
         print(error, file=sys.stderr)
         return 2
+    setup_telemetry()
     chat = build_chat()
     params = server_params(args.pr_event, args.db_rules, args.old_db, args.new_db)
     if chat is None and len(report.diffs) > 0:

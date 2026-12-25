@@ -13,6 +13,7 @@ from pr_behavior_diff.db_diff import (
 )
 from pr_behavior_diff.diff import diff_pairs, load_rules, pairs_from_rows
 from pr_behavior_diff.models import DiffItem
+from pr_behavior_diff.telemetry import setup_telemetry, stage
 
 STATUS_NO_DIFF = "PASSED_NO_DIFF"
 STATUS_DIFFS = "DIFFS_FOUND"
@@ -152,11 +153,15 @@ def main(argv=None):
     if given not in (0, 3):
         print("use --old-db, --new-db and --db-rules together", file=sys.stderr)
         return 2
-    try:
-        request_count, items = collect_items(args)
-    except (OSError, ValueError, KeyError, TypeError, SQLAlchemyError) as error:
-        print(error, file=sys.stderr)
-        return 2
+    setup_telemetry()
+    with stage("ci.diff") as span:
+        try:
+            request_count, items = collect_items(args)
+        except (OSError, ValueError, KeyError, TypeError, SQLAlchemyError) as error:
+            print(error, file=sys.stderr)
+            return 2
+        span.set_attribute("requests", request_count)
+        span.set_attribute("differences", len(items))
     report = build_report(request_count, items)
     write_report(report, args.out_dir)
     print(json.dumps({"status": report.status, "differences": len(items)}))
