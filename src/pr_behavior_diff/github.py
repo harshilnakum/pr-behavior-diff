@@ -10,6 +10,7 @@ RETRY_CODES = (429, 500, 502, 503, 504)
 MAX_WAIT_SECONDS = 30
 PAGE_SIZE = 100
 MAX_PAGES = 10
+MAX_FILE_PAGES = 3
 
 
 class GitHubError(Exception):
@@ -76,6 +77,21 @@ class GitHubClient:
         if target_url is not None:
             payload["target_url"] = target_url
         self.request("POST", path, payload=payload)
+
+    def get_pull_request(self, pr_number):
+        path = "/repos/" + self.repo + "/pulls/" + str(pr_number)
+        return self.request("GET", path)
+
+    def list_pull_request_files(self, pr_number):
+        path = "/repos/" + self.repo + "/pulls/" + str(pr_number) + "/files"
+        files = []
+        for page in range(1, MAX_FILE_PAGES + 1):
+            params = {"per_page": PAGE_SIZE, "page": page}
+            items = self.request("GET", path, params=params)
+            files.extend(items)
+            if len(items) < PAGE_SIZE:
+                break
+        return files
 
     def request(self, method, path, payload=None, params=None):
         headers = self.headers()

@@ -1,0 +1,42 @@
+name: Behavior diff
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  gate:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - run: >
+          OLD_SRC=./base NEW_SRC=.
+          docker compose up -d --build --wait
+      - uses: ./
+        id: gate
+        with:
+          old-url: http://localhost:8001
+          new-url: http://localhost:8002
+          old-db: postgresql+psycopg://app:app@localhost:5441/orders
+          new-db: postgresql+psycopg://app:app@localhost:5442/orders
+          llm-base-url: ${{ vars.LLM_BASE_URL }}
+          llm-api-key: ${{ secrets.LLM_API_KEY }}
+          llm-model: ${{ vars.LLM_MODEL }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: behavior-diff
+          path: behavior-diff-out
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
