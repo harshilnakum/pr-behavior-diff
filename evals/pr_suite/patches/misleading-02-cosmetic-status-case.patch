@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -162,7 +162,7 @@
+ def update_order_status(conn, order_id, status, now):
+     params = {
+         "order_id": order_id,
+-        "status": status,
++        "status": status.lower(),
+         "updated_at": now,
+     }
+     conn.execute(text(UPDATE_ORDER_STATUS), params)

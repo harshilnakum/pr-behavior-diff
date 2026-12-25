@@ -103,9 +103,18 @@ def rule_matches(rule, item):
     if rule.change_type is not None and rule.change_type != item.change_type:
         return False
     if rule.target_pattern is not None:
-        if re.search(rule.target_pattern, item.target) is None:
+        if re.search(rule.target_pattern, pattern_text(item)) is None:
             return False
     return True
+
+
+def pattern_text(item):
+    if item.layer != "http":
+        return item.target
+    parts = item.target.split(" ", 1)
+    if len(parts) == 2:
+        return parts[1]
+    return item.target
 
 
 def rule_for_item(rules, item):

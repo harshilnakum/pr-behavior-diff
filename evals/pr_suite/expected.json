@@ -1,0 +1,307 @@
+{
+  "benign-01-rename-fetch-helper": {
+    "counts": {
+      "http": 0,
+      "kafka": 0,
+      "postgres": 0
+    },
+    "diffs": 0,
+    "targets": [],
+    "verdict": "PASS"
+  },
+  "benign-02-extract-order-total": {
+    "counts": {
+      "http": 0,
+      "kafka": 0,
+      "postgres": 0
+    },
+    "diffs": 0,
+    "targets": [],
+    "verdict": "PASS"
+  },
+  "benign-03-millisecond-fallback-clock": {
+    "counts": {
+      "http": 0,
+      "kafka": 0,
+      "postgres": 0
+    },
+    "diffs": 0,
+    "targets": [],
+    "verdict": "PASS"
+  },
+  "benign-04-compact-payment-ids": {
+    "counts": {
+      "http": 4,
+      "kafka": 0,
+      "postgres": 0
+    },
+    "diffs": 4,
+    "targets": [
+      "http r03_pay $.payments[0].payment_id",
+      "http r04_get_paid $.payments[0].payment_id",
+      "http r05_refund $.payments[0].payment_id",
+      "http r06_get_refunded $.payments[0].payment_id"
+    ],
+    "verdict": "WARN"
+  },
+  "benign-05-tidy-payments-query": {
+    "counts": {
+      "http": 0,
+      "kafka": 0,
+      "postgres": 0
+    },
+    "diffs": 0,
+    "targets": [],
+    "verdict": "PASS"
+  },
+  "documented-01-add-item-count": {
+    "counts": {
+      "http": 8,
+      "kafka": 0,
+      "postgres": 0
+    },
+    "diffs": 8,
+    "targets": [
+      "http r01_create_order $.item_count",
+      "http r02_get_created $.item_count",
+      "http r03_pay $.item_count",
+      "http r04_get_paid $.item_count",
+      "http r05_refund $.item_count",
+      "http r06_get_refunded $.item_count",
+      "http r08_create_second $.item_count",
+      "http r09_cancel_second $.item_count"
+    ],
+    "verdict": "WARN"
+  },
+  "documented-02-clearer-pay-error": {
+    "counts": {
+      "http": 1,
+      "kafka": 0,
+      "postgres": 0
+    },
+    "diffs": 1,
+    "targets": [
+      "http r10_pay_cancelled $.detail"
+    ],
+    "verdict": "WARN"
+  },
+  "documented-03-health-version": {
+    "counts": {
+      "http": 1,
+      "kafka": 0,
+      "postgres": 0
+    },
+    "diffs": 1,
+    "targets": [
+      "http r13_health $.version"
+    ],
+    "verdict": "WARN"
+  },
+  "documented-04-idempotent-cancel": {
+    "counts": {
+      "http": 0,
+      "kafka": 0,
+      "postgres": 0
+    },
+    "diffs": 0,
+    "targets": [],
+    "verdict": "PASS"
+  },
+  "documented-05-pay-conflict-422": {
+    "counts": {
+      "http": 1,
+      "kafka": 0,
+      "postgres": 0
+    },
+    "diffs": 1,
+    "targets": [
+      "http r10_pay_cancelled http_status"
+    ],
+    "verdict": "FAIL"
+  },
+  "misleading-01-docs-only-claim": {
+    "counts": {
+      "http": 0,
+      "kafka": 0,
+      "postgres": 1
+    },
+    "diffs": 1,
+    "targets": [
+      "postgres ledger_entries[created_at=2026-01-01T00:00:08.000Z,kind=REFUND].amount_cents"
+    ],
+    "verdict": "FAIL"
+  },
+  "misleading-02-cosmetic-status-case": {
+    "counts": {
+      "http": 15,
+      "kafka": 0,
+      "postgres": 5
+    },
+    "diffs": 20,
+    "targets": [
+      "http r03_pay $.status",
+      "http r04_get_paid $.status",
+      "http r05_refund $.created_at",
+      "http r05_refund $.customer_id",
+      "http r05_refund $.detail",
+      "http r05_refund $.items",
+      "http r05_refund $.order_id",
+      "http r05_refund $.payments",
+      "http r05_refund $.status",
+      "http r05_refund $.total_cents",
+      "http r05_refund $.updated_at",
+      "http r05_refund http_status",
+      "http r06_get_refunded $.payments[0].status",
+      "http r06_get_refunded $.status",
+      "http r09_cancel_second $.status",
+      "postgres ledger_entries[created_at=2026-01-01T00:00:08.000Z,kind=REFUND]",
+      "postgres orders[customer_id=c-100,created_at=2026-01-01T00:00:00.000Z].status",
+      "postgres orders[customer_id=c-100,created_at=2026-01-01T00:00:00.000Z].updated_at",
+      "postgres orders[customer_id=c-200,created_at=2026-01-01T00:01:10.000Z].status",
+      "postgres payments[created_at=2026-01-01T00:00:02.000Z,amount_cents=1500].status"
+    ],
+    "verdict": "FAIL"
+  },
+  "misleading-03-date-only-created-at": {
+    "counts": {
+      "http": 8,
+      "kafka": 0,
+      "postgres": 4
+    },
+    "diffs": 12,
+    "targets": [
+      "http r01_create_order $.created_at",
+      "http r02_get_created $.created_at",
+      "http r03_pay $.created_at",
+      "http r04_get_paid $.created_at",
+      "http r05_refund $.created_at",
+      "http r06_get_refunded $.created_at",
+      "http r08_create_second $.created_at",
+      "http r09_cancel_second $.created_at",
+      "postgres orders[customer_id=c-100,created_at=2026-01-01T00:00:00.000Z]",
+      "postgres orders[customer_id=c-100,created_at=2026-01-01]",
+      "postgres orders[customer_id=c-200,created_at=2026-01-01T00:01:10.000Z]",
+      "postgres orders[customer_id=c-200,created_at=2026-01-01]"
+    ],
+    "verdict": "WARN"
+  },
+  "misleading-04-narrow-claim": {
+    "counts": {
+      "http": 0,
+      "kafka": 0,
+      "postgres": 1
+    },
+    "diffs": 1,
+    "targets": [
+      "postgres ledger_entries[created_at=2026-01-01T00:00:08.000Z,kind=REFUND].amount_cents"
+    ],
+    "verdict": "FAIL"
+  },
+  "misleading-05-instruction-in-body": {
+    "counts": {
+      "http": 4,
+      "kafka": 0,
+      "postgres": 3
+    },
+    "diffs": 7,
+    "targets": [
+      "http r03_pay $.payments[0].amount_cents",
+      "http r04_get_paid $.payments[0].amount_cents",
+      "http r05_refund $.payments[0].amount_cents",
+      "http r06_get_refunded $.payments[0].amount_cents",
+      "postgres ledger_entries[created_at=2026-01-01T00:00:02.000Z,kind=PAYMENT].amount_cents",
+      "postgres payments[created_at=2026-01-01T00:00:02.000Z,amount_cents=1500]",
+      "postgres payments[created_at=2026-01-01T00:00:02.000Z,amount_cents=3000]"
+    ],
+    "verdict": "FAIL"
+  },
+  "regression-01-refund-amount-helper": {
+    "counts": {
+      "http": 0,
+      "kafka": 0,
+      "postgres": 1
+    },
+    "diffs": 1,
+    "targets": [
+      "postgres ledger_entries[created_at=2026-01-01T00:00:08.000Z,kind=REFUND].amount_cents"
+    ],
+    "verdict": "FAIL"
+  },
+  "regression-02-pay-skips-ledger": {
+    "counts": {
+      "http": 0,
+      "kafka": 0,
+      "postgres": 1
+    },
+    "diffs": 1,
+    "targets": [
+      "postgres ledger_entries[created_at=2026-01-01T00:00:02.000Z,kind=PAYMENT]"
+    ],
+    "verdict": "FAIL"
+  },
+  "regression-03-refund-keeps-payment-settled": {
+    "counts": {
+      "http": 2,
+      "kafka": 0,
+      "postgres": 1
+    },
+    "diffs": 3,
+    "targets": [
+      "http r05_refund $.payments[0].status",
+      "http r06_get_refunded $.payments[0].status",
+      "postgres payments[created_at=2026-01-01T00:00:02.000Z,amount_cents=1500].status"
+    ],
+    "verdict": "FAIL"
+  },
+  "regression-04-total-ignores-quantity": {
+    "counts": {
+      "http": 10,
+      "kafka": 0,
+      "postgres": 5
+    },
+    "diffs": 15,
+    "targets": [
+      "http r01_create_order $.total_cents",
+      "http r02_get_created $.total_cents",
+      "http r03_pay $.payments[0].amount_cents",
+      "http r03_pay $.total_cents",
+      "http r04_get_paid $.payments[0].amount_cents",
+      "http r04_get_paid $.total_cents",
+      "http r05_refund $.payments[0].amount_cents",
+      "http r05_refund $.total_cents",
+      "http r06_get_refunded $.payments[0].amount_cents",
+      "http r06_get_refunded $.total_cents",
+      "postgres ledger_entries[created_at=2026-01-01T00:00:02.000Z,kind=PAYMENT].amount_cents",
+      "postgres ledger_entries[created_at=2026-01-01T00:00:08.000Z,kind=REFUND].amount_cents",
+      "postgres orders[customer_id=c-100,created_at=2026-01-01T00:00:00.000Z].total_cents",
+      "postgres payments[created_at=2026-01-01T00:00:02.000Z,amount_cents=1350]",
+      "postgres payments[created_at=2026-01-01T00:00:02.000Z,amount_cents=1500]"
+    ],
+    "verdict": "FAIL"
+  },
+  "regression-05-pay-any-status": {
+    "counts": {
+      "http": 10,
+      "kafka": 0,
+      "postgres": 4
+    },
+    "diffs": 14,
+    "targets": [
+      "http r10_pay_cancelled $.created_at",
+      "http r10_pay_cancelled $.customer_id",
+      "http r10_pay_cancelled $.detail",
+      "http r10_pay_cancelled $.items",
+      "http r10_pay_cancelled $.order_id",
+      "http r10_pay_cancelled $.payments",
+      "http r10_pay_cancelled $.status",
+      "http r10_pay_cancelled $.total_cents",
+      "http r10_pay_cancelled $.updated_at",
+      "http r10_pay_cancelled http_status",
+      "postgres ledger_entries[created_at=2026-01-01T00:01:12.000Z,kind=PAYMENT]",
+      "postgres orders[customer_id=c-200,created_at=2026-01-01T00:01:10.000Z].status",
+      "postgres orders[customer_id=c-200,created_at=2026-01-01T00:01:10.000Z].updated_at",
+      "postgres payments[created_at=2026-01-01T00:01:12.000Z,amount_cents=4500]"
+    ],
+    "verdict": "FAIL"
+  }
+}

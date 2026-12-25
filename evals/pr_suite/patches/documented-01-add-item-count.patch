@@ -1,0 +1,10 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -134,6 +134,7 @@
+     for row in result.mappings():
+         payments.append(dict(row))
+     order["payments"] = payments
++    order["item_count"] = len(order["items"])
+     return order
+ 
+ 

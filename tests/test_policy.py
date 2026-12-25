@@ -251,3 +251,48 @@ def test_markdown_for_a_clean_run_has_no_table():
 def test_markdown_tells_when_rules_alone_decided():
     text = render_decision(decide([make_item()], [], None))
     assert "rules alone decided" in text
+
+
+AMOUNT_RULE = rule("amount", "FAIL", target_pattern="(amount|refund)")
+
+
+def test_a_pattern_does_not_match_the_request_id_of_an_http_item():
+    rules = make_rules(AMOUNT_RULE)
+    item = make_item(target="r05_refund $.item_count")
+    assert rule_for_item(rules, item) is None
+
+
+def test_a_pattern_still_matches_the_field_path_of_an_http_item():
+    rules = make_rules(AMOUNT_RULE)
+    item = make_item(target="r05_refund $.refund_total")
+    assert rule_for_item(rules, item).id == "amount"
+
+
+def test_an_http_target_without_a_space_is_matched_whole():
+    rules = make_rules(AMOUNT_RULE)
+    item = make_item(target="refund")
+    assert rule_for_item(rules, item).id == "amount"
+
+
+def test_a_database_target_is_matched_whole():
+    rules = make_rules(AMOUNT_RULE)
+    item = make_item(layer="postgres", target="ledger[kind=x].amount_cents")
+    assert rule_for_item(rules, item).id == "amount"
+
+
+def test_a_database_target_with_a_space_is_matched_whole():
+    rules = make_rules(rule("space", "FAIL", target_pattern="^orders"))
+    item = make_item(layer="postgres", target="orders[a=1 2].status")
+    assert rule_for_item(rules, item).id == "space"
+
+
+def test_a_new_field_in_a_refund_response_is_only_a_warning():
+    rules = load_rules(str(POLICY_FILE))
+    item = make_item(target="r05_refund $.item_count")
+    assert decide([item], rules).items[0].severity == "WARN"
+
+
+def test_a_field_path_with_spaces_is_still_split_after_the_request_id():
+    rules = make_rules(AMOUNT_RULE)
+    item = make_item(target="r05_refund $.note with spaces")
+    assert rule_for_item(rules, item) is None

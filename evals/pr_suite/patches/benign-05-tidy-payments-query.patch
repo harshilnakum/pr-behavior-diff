@@ -1,0 +1,14 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -181,8 +181,9 @@
+ SELECT_ORDER = "SELECT * FROM orders WHERE order_id = :order_id"
+ 
+ SELECT_PAYMENTS = """
+-SELECT payment_id, amount_cents, status, created_at
+-FROM payments WHERE order_id = :order_id
++SELECT created_at, status, amount_cents, payment_id
++FROM payments
++WHERE order_id = :order_id
+ ORDER BY created_at, payment_id
+ """
+ 

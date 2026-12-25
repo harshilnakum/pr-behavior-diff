@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -90,6 +90,8 @@
+     now = get_timestamp(request)
+     with request.app.state.engine.begin() as conn:
+         order = require_order(conn, order_id)
++        if order["status"] == "CANCELLED":
++            return build_view(conn, order_id)
+         if order["status"] != "CREATED":
+             raise HTTPException(409, "order is not cancellable")
+         update_order_status(conn, order_id, "CANCELLED", now)

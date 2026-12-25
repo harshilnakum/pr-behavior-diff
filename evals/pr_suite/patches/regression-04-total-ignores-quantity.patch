@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -34,7 +34,7 @@
+     total_cents = 0
+     items = []
+     for item in body.items:
+-        total_cents += item.quantity * item.unit_price_cents
++        total_cents += item.unit_price_cents
+         items.append(item.model_dump())
+     row = {
+         "order_id": order_id,
