@@ -80,3 +80,15 @@
 - Mutation checks: removing the author check, the marker check, the escaping steps, the retry code list, the wait cap, the row cut or the exit codes fails a test.
 - Next: the GitHub Action, OpenTelemetry spans for the review run and the first 20 golden pull requests on Day 9.
 
+
+## Day 9, Dec 25
+
+- Added OpenTelemetry spans. A trace parent passes between the separate steps through `TRACEPARENT`. Attributes hold counts and flags only.
+- Added the pull request context reader, a one-command runner and the composite GitHub Action. The action script is run end to end in the tests against two live copies of the sample service.
+- The new workflow ran for real on its own pull request and posted a PASS comment and the `behavior-diff` status. This is the first run against the real GitHub API.
+- Wrote the first 20 golden pull requests (5 benign, 5 documented, 5 regressions, 5 misleading) and a harness that replays each one. A snapshot test keeps the result of all 20.
+- The golden pull requests found a policy bug: the amount rule matched the request id `r05_refund`. Fixed so rules match the field path only.
+- Rules only, no model: 9 of the 10 pull requests that should block are FAIL, 1 is WARN. 1 of the 10 that should not block is FAIL.
+- Mutation checks: ignoring the trace parent, a wrong traceparent shape, dropping any span attribute, skipping any pipeline step, dropping the PR text argument and breaking the dry-run flag each fail a test. Breaking the database arguments in the action script fails a test.
+- 660 tests pass.
+- Next: grow the golden suite to 40, add the eval runner that scores the gate with a model, and a cost and latency table.
