@@ -5,6 +5,8 @@ import time
 import urllib.error
 import urllib.request
 
+from pr_behavior_diff.telemetry import setup_telemetry, stage
+
 
 class HealthTimeout(Exception):
     pass
@@ -62,11 +64,15 @@ def main(argv=None):
     parser.add_argument("--timeout", type=float, default=60.0)
     parser.add_argument("--interval", type=float, default=1.0)
     args = parser.parse_args(argv)
-    try:
-        wait_for_all(args.urls, args.timeout, args.interval)
-    except HealthTimeout as error:
-        print(error, file=sys.stderr)
-        return 1
+    setup_telemetry()
+    with stage("ci.provision", {"urls": len(args.urls)}) as span:
+        try:
+            wait_for_all(args.urls, args.timeout, args.interval)
+        except HealthTimeout as error:
+            span.set_attribute("healthy", False)
+            print(error, file=sys.stderr)
+            return 1
+        span.set_attribute("healthy", True)
     return 0
 
 

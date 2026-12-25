@@ -3,6 +3,8 @@ import re
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
+from pr_behavior_diff.telemetry import stage
+
 VERDICT_PASS = "PASS"
 VERDICT_WARN = "WARN"
 VERDICT_FAIL = "FAIL"
@@ -150,6 +152,14 @@ def decide_item(item, rules, review):
 
 
 def decide(diffs, rules, agent=None):
+    with stage("ci.policy_gate", {"differences": len(diffs)}) as span:
+        decision = decide_all(diffs, rules, agent)
+        span.set_attribute("verdict", decision.verdict)
+        span.set_attribute("fallback", decision.fallback)
+    return decision
+
+
+def decide_all(diffs, rules, agent):
     agent_status = "NOT_RUN"
     reviews = {}
     summary = ""

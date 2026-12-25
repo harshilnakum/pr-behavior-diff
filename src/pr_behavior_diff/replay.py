@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 from pr_behavior_diff.clock import DEFAULT_START, VirtualClock
 from pr_behavior_diff.fixtures import FixtureError, load_fixtures
 from pr_behavior_diff.jsonpath import PathError, extract
+from pr_behavior_diff.telemetry import setup_telemetry, stage
 from pr_behavior_diff.template import MissingVariable, fill
 
 DEFAULT_TIMEOUT_MS = 5000
@@ -157,14 +158,18 @@ def main(argv=None):
     except (OSError, FixtureError) as error:
         print(error, file=sys.stderr)
         return 2
-    pairs = replay_pair(
-        args.old.rstrip("/"),
-        args.new.rstrip("/"),
-        fixtures,
-        start=args.start,
-        timeout_ms=args.timeout_ms,
-    )
-    summary = summarize(pairs)
+    setup_telemetry()
+    with stage("ci.replay", {"fixtures": len(fixtures)}) as span:
+        pairs = replay_pair(
+            args.old.rstrip("/"),
+            args.new.rstrip("/"),
+            fixtures,
+            start=args.start,
+            timeout_ms=args.timeout_ms,
+        )
+        summary = summarize(pairs)
+        span.set_attribute("status_differences", summary["status_differences"])
+        span.set_attribute("errors", summary["errors"])
     print(json.dumps(summary))
     if args.out:
         rows = []

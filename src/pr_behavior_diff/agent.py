@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from pr_behavior_diff.chat import ChatError
 from pr_behavior_diff.models import AgentAnswer, AgentResult
 from pr_behavior_diff.policy import AGENT_DONE
+from pr_behavior_diff.telemetry import stage
 
 STATUS_BUDGET = "BUDGET_EXCEEDED"
 STATUS_BAD_ANSWER = "BAD_ANSWER"
@@ -93,6 +94,16 @@ class AgentRun:
 
 
 async def run_agent(chat, tools, diffs, budgets=None, clock=time.monotonic):
+    with stage("agent.investigate", {"differences": len(diffs)}) as span:
+        result = await run_loop(chat, tools, diffs, budgets, clock)
+        span.set_attribute("status", result.status)
+        span.set_attribute("turns", result.turns)
+        span.set_attribute("tool_calls", result.tool_calls)
+        span.set_attribute("tokens", result.tokens)
+    return result
+
+
+async def run_loop(chat, tools, diffs, budgets, clock):
     if budgets is None:
         budgets = Budgets()
     run = AgentRun(budgets, clock)
@@ -107,10 +118,9 @@ async def run_agent(chat, tools, diffs, budgets=None, clock=time.monotonic):
         if problem is not None:
             return run.result(STATUS_BUDGET, problem)
         run.turns += 1
-        try:
-            reply = await chat.send(run.messages, tools.specs, run.remaining())
-        except ChatError as error:
-            return run.result(STATUS_LLM_ERROR, str(error))
+        reply, error = await send_turn(chat, tools, run)
+        if reply is None:
+            return run.result(STATUS_LLM_ERROR, error)
         run.tokens += reply.tokens
         run.messages.append(reply.message)
         requested = reply.message.get("tool_calls")
@@ -130,6 +140,17 @@ async def run_agent(chat, tools, diffs, budgets=None, clock=time.monotonic):
         text = "Your reply was not usable: " + error
         text = text + ". Reply again with only the JSON object."
         run.messages.append({"role": "user", "content": text})
+
+
+async def send_turn(chat, tools, run):
+    with stage("llm.completion", {"turn": run.turns}) as span:
+        try:
+            reply = await chat.send(run.messages, tools.specs, run.remaining())
+        except ChatError as error:
+            span.set_attribute("failed", True)
+            return None, str(error)
+        span.set_attribute("tokens", reply.tokens)
+    return reply, ""
 
 
 async def run_tool_calls(run, tools, requested):
@@ -164,10 +185,12 @@ async def run_one_tool(run, tools, call):
             "tools": sorted(tools.names),
         }
     else:
-        try:
-            result = await tools.call(name, arguments)
-        except Exception as error:
-            result = {"error": "TOOL_FAILED", "message": type(error).__name__}
+        with stage("mcp.tool." + name) as span:
+            try:
+                result = await tools.call(name, arguments)
+            except Exception as error:
+                result = {"error": "TOOL_FAILED", "message": type(error).__name__}
+                span.set_attribute("failed", True)
     content = json.dumps(result)
     if len(content) > MAX_TOOL_RESULT_CHARS:
         result = {"error": "RESULT_TOO_LARGE", "message": "ask for less"}
