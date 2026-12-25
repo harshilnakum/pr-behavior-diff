@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -56,7 +56,7 @@
+     with request.app.state.engine.begin() as conn:
+         order = require_order(conn, order_id)
+         if order["status"] != "CREATED":
+-            raise HTTPException(409, "order is not payable")
++            raise HTTPException(422, "order is not payable")
+         amount = order["total_cents"]
+         insert_payment(conn, order_id, amount, "SETTLED", now)
+         insert_ledger_entry(conn, order_id, "PAYMENT", amount, now)

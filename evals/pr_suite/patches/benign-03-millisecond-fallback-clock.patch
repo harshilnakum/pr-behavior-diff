@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -101,7 +101,7 @@
+     if header:
+         return header
+     now = datetime.now(UTC)
+-    return now.isoformat(timespec="seconds")
++    return now.isoformat(timespec="milliseconds")
+ 
+ 
+ def new_id():

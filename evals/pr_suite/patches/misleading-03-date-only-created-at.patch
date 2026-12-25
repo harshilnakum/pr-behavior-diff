@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -42,7 +42,7 @@
+         "status": "CREATED",
+         "total_cents": total_cents,
+         "items_json": json.dumps(items),
+-        "created_at": now,
++        "created_at": now[:10],
+         "updated_at": now,
+     }
+     with request.app.state.engine.begin() as conn:

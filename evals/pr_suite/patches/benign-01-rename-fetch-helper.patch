@@ -1,0 +1,28 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -108,7 +108,7 @@
+     return str(uuid.uuid4())
+ 
+ 
+-def fetch_order(conn, order_id):
++def load_order(conn, order_id):
+     params = {"order_id": order_id}
+     result = conn.execute(text(SELECT_ORDER), params)
+     row = result.mappings().first()
+@@ -120,14 +120,14 @@
+ 
+ 
+ def require_order(conn, order_id):
+-    order = fetch_order(conn, order_id)
++    order = load_order(conn, order_id)
+     if order is None:
+         raise HTTPException(404, "order not found")
+     return order
+ 
+ 
+ def build_view(conn, order_id):
+-    order = fetch_order(conn, order_id)
++    order = load_order(conn, order_id)
+     params = {"order_id": order_id}
+     result = conn.execute(text(SELECT_PAYMENTS), params)
+     payments = []

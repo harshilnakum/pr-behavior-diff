@@ -1,0 +1,29 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -31,11 +31,10 @@
+ def create_order(body: CreateOrderRequest, request: Request):
+     now = get_timestamp(request)
+     order_id = new_id()
+-    total_cents = 0
+     items = []
+     for item in body.items:
+-        total_cents += item.quantity * item.unit_price_cents
+         items.append(item.model_dump())
++    total_cents = compute_total(body.items)
+     row = {
+         "order_id": order_id,
+         "customer_id": body.customer_id,
+@@ -106,6 +105,13 @@
+ 
+ def new_id():
+     return str(uuid.uuid4())
++
++
++def compute_total(items):
++    total = 0
++    for item in items:
++        total += item.quantity * item.unit_price_cents
++    return total
+ 
+ 
+ def fetch_order(conn, order_id):

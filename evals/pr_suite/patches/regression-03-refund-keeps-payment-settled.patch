@@ -1,0 +1,10 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -72,7 +72,6 @@
+         if order["status"] != "PAID":
+             raise HTTPException(409, "order is not refundable")
+         amount = order["total_cents"]
+-        conn.execute(text(MARK_REFUNDED), {"order_id": order_id})
+         insert_ledger_entry(conn, order_id, "REFUND", -amount, now)
+         update_order_status(conn, order_id, "REFUNDED", now)
+         return build_view(conn, order_id)

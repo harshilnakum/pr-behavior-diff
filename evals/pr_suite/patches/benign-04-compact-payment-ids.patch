@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -139,7 +139,7 @@
+ 
+ def insert_payment(conn, order_id, amount, status, now):
+     params = {
+-        "payment_id": new_id(),
++        "payment_id": uuid.uuid4().hex,
+         "order_id": order_id,
+         "amount_cents": amount,
+         "status": status,
