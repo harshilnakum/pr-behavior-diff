@@ -1,0 +1,10 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -208,6 +208,6 @@
+ """
+ 
+ MARK_REFUNDED = """
+-UPDATE payments SET status = 'REFUNDED'
++UPDATE payments SET status = 'VOID'
+ WHERE order_id = :order_id
+ """

@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -122,7 +122,7 @@
+ def require_order(conn, order_id):
+     order = fetch_order(conn, order_id)
+     if order is None:
+-        raise HTTPException(404, "order not found")
++        raise HTTPException(404, "no order with that id")
+     return order
+ 
+ 
