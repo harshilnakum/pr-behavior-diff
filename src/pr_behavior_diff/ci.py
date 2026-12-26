@@ -67,6 +67,7 @@ def build_parser():
     parser.add_argument("--pr", type=int)
     parser.add_argument("--sha")
     parser.add_argument("--event")
+    parser.add_argument("--pr-event")
     parser.add_argument("--run-url")
     parser.add_argument("--health-timeout", type=float, default=60.0)
     parser.add_argument("--dry-run", action="store_true")
@@ -107,6 +108,8 @@ def run_steps(args, paths, pr_number, environ):
 
 
 def fetch_context(args, paths, pr_number, environ):
+    if args.pr_event is not None:
+        return args.pr_event
     if args.repo is None or environ.get("GITHUB_TOKEN", "") == "":
         return None
     context_args = ["--repo", args.repo, "--pr", str(pr_number)]

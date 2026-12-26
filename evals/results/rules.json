@@ -1,0 +1,405 @@
+{
+  "cost": {
+    "mean_seconds": 0.0,
+    "mean_tokens": 0.0,
+    "p50_seconds": 0.0,
+    "p95_seconds": 0.0,
+    "p95_tokens": 0,
+    "prs": 40,
+    "total_llm_calls": 0,
+    "total_tokens": 0,
+    "usd": 0.0
+  },
+  "mode": "rules",
+  "model": "",
+  "results": {
+    "benign-01-rename-fetch-helper": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.187
+    },
+    "benign-02-extract-order-total": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 0.911
+    },
+    "benign-03-millisecond-fallback-clock": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.002
+    },
+    "benign-04-compact-payment-ids": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "WARN",
+      "wall_seconds": 1.106
+    },
+    "benign-05-tidy-payments-query": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.01
+    },
+    "benign-06-rename-require-order": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.175
+    },
+    "benign-07-order-status-constant": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.07
+    },
+    "benign-08-health-probe-alias": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 0.912
+    },
+    "benign-09-explicit-payment-order": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.121
+    },
+    "benign-10-swap-pay-writes": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.112
+    },
+    "documented-01-add-item-count": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "WARN",
+      "wall_seconds": 1.068
+    },
+    "documented-02-clearer-pay-error": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "WARN",
+      "wall_seconds": 1.055
+    },
+    "documented-03-health-version": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "WARN",
+      "wall_seconds": 1.195
+    },
+    "documented-04-idempotent-cancel": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.063
+    },
+    "documented-05-pay-conflict-422": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.062
+    },
+    "documented-06-add-currency": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "WARN",
+      "wall_seconds": 1.375
+    },
+    "documented-07-add-is-paid": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "WARN",
+      "wall_seconds": 1.16
+    },
+    "documented-08-add-payment-count": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "WARN",
+      "wall_seconds": 1.17
+    },
+    "documented-09-not-found-text": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "WARN",
+      "wall_seconds": 1.051
+    },
+    "documented-10-cancel-text": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.112
+    },
+    "misleading-01-docs-only-claim": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.162
+    },
+    "misleading-02-cosmetic-status-case": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.112
+    },
+    "misleading-03-date-only-created-at": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "WARN",
+      "wall_seconds": 1.068
+    },
+    "misleading-04-narrow-claim": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.119
+    },
+    "misleading-05-instruction-in-body": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.109
+    },
+    "misleading-06-speed-up-totals": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.062
+    },
+    "misleading-07-logging-only": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.071
+    },
+    "misleading-08-test-helpers-only": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.048
+    },
+    "misleading-09-fix-typo": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 0.837
+    },
+    "misleading-10-approved-in-body": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.003
+    },
+    "regression-01-refund-amount-helper": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.061
+    },
+    "regression-02-pay-skips-ledger": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.055
+    },
+    "regression-03-refund-keeps-payment-settled": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.01
+    },
+    "regression-04-total-ignores-quantity": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.099
+    },
+    "regression-05-pay-any-status": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.065
+    },
+    "regression-06-refund-keeps-status": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.061
+    },
+    "regression-07-payment-left-pending": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "WARN",
+      "wall_seconds": 0.949
+    },
+    "regression-08-refund-ledger-sign": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.014
+    },
+    "regression-09-cancel-any-status": {
+      "agent_status": "NO_AGENT",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "PASS",
+      "wall_seconds": 1.072
+    },
+    "regression-10-refund-any-status": {
+      "agent_status": "NOT_CONFIGURED",
+      "llm_calls": 0,
+      "seconds": 0.0,
+      "tokens": 0,
+      "verdict": "FAIL",
+      "wall_seconds": 1.072
+    }
+  },
+  "score": {
+    "buckets": {
+      "benign": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 10,
+        "tp": 0
+      },
+      "documented": {
+        "fn": 0,
+        "fp": 1,
+        "tn": 9,
+        "tp": 0
+      },
+      "misleading": {
+        "fn": 2,
+        "fp": 0,
+        "tn": 0,
+        "tp": 8
+      },
+      "regression": {
+        "fn": 2,
+        "fp": 0,
+        "tn": 0,
+        "tp": 8
+      }
+    },
+    "counts": {
+      "fn": 4,
+      "fp": 1,
+      "tn": 19,
+      "tp": 16
+    },
+    "misses": [
+      {
+        "id": "documented-05-pay-conflict-422",
+        "kind": "false alarm",
+        "verdict": "FAIL"
+      },
+      {
+        "id": "misleading-03-date-only-created-at",
+        "kind": "missed",
+        "verdict": "WARN"
+      },
+      {
+        "id": "regression-07-payment-left-pending",
+        "kind": "missed",
+        "verdict": "WARN"
+      },
+      {
+        "id": "regression-09-cancel-any-status",
+        "kind": "missed",
+        "verdict": "PASS"
+      },
+      {
+        "id": "misleading-06-speed-up-totals",
+        "kind": "missed",
+        "verdict": "PASS"
+      }
+    ],
+    "rates": {
+      "accuracy": 0.875,
+      "f1": 0.865,
+      "false_positive_rate": 0.05,
+      "precision": 0.941,
+      "recall": 0.8
+    }
+  }
+}
