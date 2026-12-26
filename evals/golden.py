@@ -145,7 +145,7 @@ def read_json(path):
         return json.load(handle)
 
 
-def observe(row, work_dir, suite_dir=SUITE_DIR):
+def run_gate(row, work_dir, suite_dir=SUITE_DIR, with_text=False):
     old_dir = os.path.join(work_dir, "old")
     new_dir = os.path.join(work_dir, "new")
     os.makedirs(old_dir)
@@ -165,12 +165,26 @@ def observe(row, work_dir, suite_dir=SUITE_DIR):
         args += ["--policy", "env/policy.json", "--db-rules", "env/db_rules.json"]
         args += ["--old-db", old_db, "--new-db", new_db, "--out-dir", out_dir]
         args += ["--repo", "o/r", "--pr", "1", "--sha", "deadbeef", "--dry-run"]
+        if with_text:
+            event_path = os.path.join(work_dir, "pr_event.json")
+            write_json(event_path, patch_to_context(row, suite_dir))
+            args += ["--pr-event", event_path]
         code = ci.main(args, {})
     finally:
         for service in services:
             service.stop()
     if code != 0:
         raise GoldenError(row.id + ": the run ended with code " + str(code))
+    return out_dir
+
+
+def write_json(path, data):
+    with open(path, "w", encoding="utf-8") as out:
+        json.dump(data, out)
+
+
+def observe(row, work_dir, suite_dir=SUITE_DIR):
+    out_dir = run_gate(row, work_dir, suite_dir)
     report = read_json(os.path.join(out_dir, "report.json"))
     decision = read_json(os.path.join(out_dir, "decision.json"))
     return {
