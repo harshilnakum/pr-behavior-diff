@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -39,7 +39,7 @@
+     row = {
+         "order_id": order_id,
+         "customer_id": body.customer_id,
+-        "status": "CREATED",
++        "status": "created",
+         "total_cents": total_cents,
+         "items_json": json.dumps(items),
+         "created_at": now,

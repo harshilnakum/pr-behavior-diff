@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -60,7 +60,7 @@
+         amount = order["total_cents"]
+         insert_payment(conn, order_id, amount, "SETTLED", now)
+         insert_ledger_entry(conn, order_id, "PAYMENT", amount, now)
+-        update_order_status(conn, order_id, "PAID", now)
++        update_order_status(conn, order_id, "COMPLETE", now)
+         return build_view(conn, order_id)
+ 
+ 

@@ -18,12 +18,12 @@ def read_manifest():
     return rows
 
 
-def test_there_are_twenty_pull_requests_five_in_each_bucket():
+def test_there_are_forty_pull_requests_ten_in_each_bucket():
     counts = {}
     for item in CATALOGUE:
         counts[item["bucket"]] = counts.get(item["bucket"], 0) + 1
-    assert len(CATALOGUE) == 20
-    assert counts == dict.fromkeys(BUCKETS, 5)
+    assert len(CATALOGUE) == 40
+    assert counts == dict.fromkeys(BUCKETS, 10)
 
 
 def test_ids_are_unique_and_start_with_their_bucket():
@@ -118,8 +118,8 @@ def test_main_writes_the_suite(tmp_path, capsys):
     out = tmp_path / "suite"
     assert make_suite.main(["--out", str(out)]) == 0
     assert (out / "manifest.jsonl").exists()
-    assert len(os.listdir(out / "patches")) == 20
-    assert "wrote 20" in capsys.readouterr().out
+    assert len(os.listdir(out / "patches")) == 40
+    assert "wrote 40" in capsys.readouterr().out
 
 
 def test_main_reports_a_missing_source(tmp_path, capsys):

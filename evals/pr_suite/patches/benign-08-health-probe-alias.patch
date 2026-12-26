@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -23,7 +23,7 @@
+ @router.get("/health")
+ def health(request: Request):
+     with request.app.state.engine.connect() as conn:
+-        conn.execute(text("SELECT 1"))
++        conn.execute(text("SELECT 1 AS ok"))
+     return {"status": "ok"}
+ 
+ 

@@ -1,0 +1,19 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -9,6 +9,7 @@
+ from sample_service.schemas import CreateOrderRequest
+ 
+ router = APIRouter()
++INITIAL_STATUS = "CREATED"
+ 
+ 
+ def create_app(database_url=None):
+@@ -39,7 +40,7 @@
+     row = {
+         "order_id": order_id,
+         "customer_id": body.customer_id,
+-        "status": "CREATED",
++        "status": INITIAL_STATUS,
+         "total_cents": total_cents,
+         "items_json": json.dumps(items),
+         "created_at": now,

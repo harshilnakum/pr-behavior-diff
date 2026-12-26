@@ -1,0 +1,11 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -91,7 +91,7 @@
+     with request.app.state.engine.begin() as conn:
+         order = require_order(conn, order_id)
+         if order["status"] != "CREATED":
+-            raise HTTPException(409, "order is not cancellable")
++            raise HTTPException(409, "only CREATED orders can be cancelled")
+         update_order_status(conn, order_id, "CANCELLED", now)
+         return build_view(conn, order_id)
+ 

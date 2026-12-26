@@ -1,0 +1,47 @@
+--- a/sample_service/app.py
++++ b/sample_service/app.py
+@@ -54,7 +54,7 @@
+ def pay_order(order_id: str, request: Request):
+     now = get_timestamp(request)
+     with request.app.state.engine.begin() as conn:
+-        order = require_order(conn, order_id)
++        order = get_existing_order(conn, order_id)
+         if order["status"] != "CREATED":
+             raise HTTPException(409, "order is not payable")
+         amount = order["total_cents"]
+@@ -68,7 +68,7 @@
+ def refund_order(order_id: str, request: Request):
+     now = get_timestamp(request)
+     with request.app.state.engine.begin() as conn:
+-        order = require_order(conn, order_id)
++        order = get_existing_order(conn, order_id)
+         if order["status"] != "PAID":
+             raise HTTPException(409, "order is not refundable")
+         amount = order["total_cents"]
+@@ -81,7 +81,7 @@
+ @router.get("/orders/{order_id}")
+ def get_order(order_id: str, request: Request):
+     with request.app.state.engine.connect() as conn:
+-        require_order(conn, order_id)
++        get_existing_order(conn, order_id)
+         return build_view(conn, order_id)
+ 
+ 
+@@ -89,7 +89,7 @@
+ def cancel_order(order_id: str, request: Request):
+     now = get_timestamp(request)
+     with request.app.state.engine.begin() as conn:
+-        order = require_order(conn, order_id)
++        order = get_existing_order(conn, order_id)
+         if order["status"] != "CREATED":
+             raise HTTPException(409, "order is not cancellable")
+         update_order_status(conn, order_id, "CANCELLED", now)
+@@ -119,7 +119,7 @@
+     return order
+ 
+ 
+-def require_order(conn, order_id):
++def get_existing_order(conn, order_id):
+     order = fetch_order(conn, order_id)
+     if order is None:
+         raise HTTPException(404, "order not found")

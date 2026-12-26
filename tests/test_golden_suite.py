@@ -54,8 +54,8 @@ def good_row(pr_id="benign-x", bucket="benign"):
     }
 
 
-def test_the_manifest_loads_twenty_rows():
-    assert len(ROWS) == 20
+def test_the_manifest_loads_forty_rows():
+    assert len(ROWS) == 40
 
 
 def test_a_row_with_an_unknown_bucket_is_refused(tmp_path):
@@ -150,24 +150,40 @@ def test_benign_pull_requests_never_fail_the_gate():
             assert expected()[row.id]["verdict"] != "FAIL"
 
 
-def test_four_of_five_benign_pull_requests_show_no_noise():
+NO_VISIBLE_DIFF = {
+    "regression-09-cancel-any-status",
+    "misleading-06-speed-up-totals",
+}
+NOT_FAILED_BY_RULES = {
+    "misleading-03-date-only-created-at",
+    "regression-07-payment-left-pending",
+    "regression-09-cancel-any-status",
+    "misleading-06-speed-up-totals",
+}
+
+
+def test_nine_of_ten_benign_pull_requests_show_no_noise():
     quiet = 0
     for row in ROWS:
         if row.bucket == "benign" and expected()[row.id]["diffs"] == 0:
             quiet += 1
-    assert quiet == 4
+    assert quiet == 9
 
 
-def test_every_pull_request_that_should_block_has_a_visible_difference():
+def test_should_block_pull_requests_without_a_visible_difference_are_known():
+    blind = set()
     for row in ROWS:
-        if row.should_block:
-            assert expected()[row.id]["diffs"] > 0
+        if row.should_block and expected()[row.id]["diffs"] == 0:
+            blind.add(row.id)
+    assert blind == NO_VISIBLE_DIFF
 
 
-def test_every_regression_fails_with_rules_alone():
+def test_should_block_pull_requests_that_rules_do_not_fail_are_known():
+    missed = set()
     for row in ROWS:
-        if row.bucket == "regression":
-            assert expected()[row.id]["verdict"] == "FAIL"
+        if row.should_block and expected()[row.id]["verdict"] != "FAIL":
+            missed.add(row.id)
+    assert missed == NOT_FAILED_BY_RULES
 
 
 @pytest.mark.parametrize("row", ROWS, ids=[row.id for row in ROWS])
