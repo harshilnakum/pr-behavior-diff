@@ -199,7 +199,7 @@ def test_the_pull_request_text_is_fetched_only_with_a_token(monkeypatch, tmp_pat
         return 0
 
     monkeypatch.setattr(ci.pr_context, "main", fake_main)
-    args = SimpleNamespace(repo="o/r")
+    args = SimpleNamespace(repo="o/r", pr_event=None)
     paths = {"context": str(tmp_path / "c.json")}
     assert ci.fetch_context(args, paths, 5, {}) is None
     assert calls == []
@@ -210,7 +210,7 @@ def test_the_pull_request_text_is_fetched_only_with_a_token(monkeypatch, tmp_pat
 
 def test_a_failed_text_fetch_continues_without_it(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(ci.pr_context, "main", lambda argv, environ: 1)
-    args = SimpleNamespace(repo="o/r")
+    args = SimpleNamespace(repo="o/r", pr_event=None)
     paths = {"context": str(tmp_path / "c.json")}
     assert ci.fetch_context(args, paths, 5, {"GITHUB_TOKEN": "t"}) is None
     assert "continuing without" in capsys.readouterr().err
@@ -218,8 +218,14 @@ def test_a_failed_text_fetch_continues_without_it(monkeypatch, tmp_path, capsys)
 
 def test_no_repo_means_no_text_fetch(monkeypatch, tmp_path):
     monkeypatch.setattr(ci.pr_context, "main", lambda a, e: pytest.fail("called"))
-    args = SimpleNamespace(repo=None)
+    args = SimpleNamespace(repo=None, pr_event=None)
     assert ci.fetch_context(args, {}, 5, {"GITHUB_TOKEN": "t"}) is None
+
+
+def test_a_given_pr_event_file_is_used_without_any_fetch(monkeypatch):
+    monkeypatch.setattr(ci.pr_context, "main", lambda a, e: pytest.fail("called"))
+    args = SimpleNamespace(repo="o/r", pr_event="given.json")
+    assert ci.fetch_context(args, {}, 5, {"GITHUB_TOKEN": "t"}) == "given.json"
 
 
 def test_the_run_span_holds_the_verdict_and_the_steps_nest_under_it(
