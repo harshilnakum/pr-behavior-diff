@@ -92,3 +92,14 @@
 - Mutation checks: ignoring the trace parent, a wrong traceparent shape, dropping any span attribute, skipping any pipeline step, dropping the PR text argument and breaking the dry-run flag each fail a test. Breaking the database arguments in the action script fails a test.
 - 660 tests pass.
 - Next: grow the golden suite to 40, add the eval runner that scores the gate with a model, and a cost and latency table.
+
+## Day 10, Dec 26
+
+- Grew the golden suite from 20 to 40 pull requests, ten per bucket. The rules-only snapshot now shows four should-block pull requests that the gate does not fail. Two are WARN and two have no visible difference at all, because the recorded requests never exercise the change.
+- Added scoring: confusion counts, precision, recall, F1, false positive rate, per-bucket counts and a list of every wrong verdict.
+- Added the eval runner. It runs each golden pull request through the full gate with its title and body, and totals tokens, model calls and latency. Rules mode hides the model variables so the baseline can never include a model.
+- Added `--pr-event` to the one-command runner so the evals can pass the pull request text without a GitHub fetch.
+- Measured rules-only baseline with `make eval-rules`: precision 0.941, recall 0.8, F1 0.865, false positive rate 0.05.
+- Mutation checks: flipping the blocked rule, swapping a confusion cell, a wrong F1 formula, a wrong false positive denominator, a wrong percentile rank, a wrong price scale, leaving the model variables in rules mode, not restoring them, skipping the clean-up and dropping the PR text all fail a test.
+- No model run yet. The provider APIs were not called from here.
+- Next: the first model run, prompt tuning and Checkpoint 2 on Day 11.
