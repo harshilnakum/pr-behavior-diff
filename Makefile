@@ -1,4 +1,4 @@
-.PHONY: install lint format test check eval-rules eval-model
+.PHONY: install lint format test check eval-rules eval-model compare
 
 install:
 	uv sync
@@ -21,3 +21,6 @@ eval-rules:
 
 eval-model:
 	uv run python -m evals.runner --mode model --json evals/results/model.json --md evals/results/model.md
+
+compare:
+	uv run python -m evals.compare --md evals/results/compare.md
