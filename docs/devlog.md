@@ -103,3 +103,11 @@
 - Mutation checks: flipping the blocked rule, swapping a confusion cell, a wrong F1 formula, a wrong false positive denominator, a wrong percentile rank, a wrong price scale, leaving the model variables in rules mode, not restoring them, skipping the clean-up and dropping the PR text all fail a test.
 - No model run yet. The provider APIs were not called from here.
 - Next: the first model run, prompt tuning and Checkpoint 2 on Day 11.
+
+
+## Day 11, Dec 28 (pr-behavior-diff)
+
+- Added `evals/compare.py` and `make compare`. It lines up the rules run and the model run and lists which PRs the model fixed and which it broke.
+- 8 new tests, 723 in total. One of 6 hand-made bugs survived at first and now has a test.
+- The model run has not happened. This workspace cannot call a model provider. The next step is `make eval-model` on a machine with a key, then `make compare`.
+- Checkpoint 2 for this project is not met. The gate and the baseline work, the model column is empty.
